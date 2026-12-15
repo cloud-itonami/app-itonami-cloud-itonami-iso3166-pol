@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-pol
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.polandmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-pol")
+  (:iri-base "https://itonami.cloud/ns/poland-market-entry-compliance#")
+
+  (class :poland-market-entry-compliance/MarketEntryProcedure
+    (:extends [:kotoba/Resource])
+    (:implements [:poland-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :poland-market-entry-compliance/entityId)
+    (:required [:poland-market-entry-compliance/entityId :poland-market-entry-compliance/procedureId :poland-market-entry-compliance/iso3166Code :poland-market-entry-compliance/currentPhase :poland-market-entry-compliance/isCompliant :poland-market-entry-compliance/lastUpdated])
+    (:invariant "Every StatuteProvision and RegionalCultureItem must have a non-null sourceUrl and retrievedAt; entries lacking provenance are rejected.")
+    (:meaning "Enforces that every catalog entry (statute provision or culture item) must cite a source URL that was actually fetched and read, with a retr"))
+
+  (class :poland-market-entry-compliance/StatuteProvision
+    (:extends [:kotoba/Resource])
+    (:implements [:poland-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :poland-market-entry-compliance/entityId)
+    (:required [:poland-market-entry-compliance/entityId :poland-market-entry-compliance/provisionId :poland-market-entry-compliance/statuteTitle :poland-market-entry-compliance/chapterNumber :poland-market-entry-compliance/articleNumber :poland-market-entry-compliance/sourceUrl :poland-market-entry-compliance/retrievedAt])
+    (:invariant "A MarketEntryProcedure's currentPhase must always be the phase with the lowest sequenceOrder greater than the previously completed phase; te")
+    (:meaning "Ensures that market-entry procedures transition through phases in strict sequence order and that terminal phases cannot be advanced past."))
+
+  (class :poland-market-entry-compliance/RegionalCultureItem
+    (:extends [:kotoba/Resource])
+    (:implements [:poland-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :poland-market-entry-compliance/entityId)
+    (:required [:poland-market-entry-compliance/entityId :poland-market-entry-compliance/itemId :poland-market-entry-compliance/category :poland-market-entry-compliance/namePl :poland-market-entry-compliance/nameEn :poland-market-entry-compliance/sourceUrl :poland-market-entry-compliance/retrievedAt])
+    (:invariant "A MarketEntryProcedure cannot advance to any phase beyond registration unless the linked RegistryEntry has isNipVerified set to true.")
+    (:meaning "Blocks market-entry procedure advancement if the associated RegistryEntry's NIP has not been verified against the Polish tax registry."))
+
+  (class :poland-market-entry-compliance/ComplianceGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:poland-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :poland-market-entry-compliance/entityId)
+    (:required [:poland-market-entry-compliance/entityId :poland-market-entry-compliance/governorId :poland-market-entry-compliance/jurisdictionIso3 :poland-market-entry-compliance/isOperational :poland-market-entry-compliance/lastAuditLedgerEntry])
+    (:invariant "Audit-ledger entries are immutable once written; no update or deletion action is permitted on existing entries.")
+    (:meaning "Guarantees that the compliance governor's audit ledger is append-only and tamper-evident, supporting public-spend transparency requirements."))
+
+  (class :poland-market-entry-compliance/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:poland-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :poland-market-entry-compliance/entityId)
+    (:required [:poland-market-entry-compliance/entityId :poland-market-entry-compliance/phaseId :poland-market-entry-compliance/phaseName :poland-market-entry-compliance/sequenceOrder :poland-market-entry-compliance/isTerminal :poland-market-entry-compliance/estimatedDurationDays])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A discrete phase within a market-entry procedure lifecycle, such as registration, licensing, or procurement qualification."))
+
+  (class :poland-market-entry-compliance/RegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:poland-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :poland-market-entry-compliance/entityId)
+    (:required [:poland-market-entry-compliance/entityId :poland-market-entry-compliance/registryEntryId :poland-market-entry-compliance/entityName :poland-market-entry-compliance/nipNumber :poland-market-entry-compliance/isNipVerified :poland-market-entry-compliance/registrationDate])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An entry in the market-entry registry tracking the status and documentation of a business entity seeking public-sector procurement access."))
+
+  (relation :poland-market-entry-compliance/procedureHasPhase
+    (:from :poland-market-entry-compliance/MarketEntryProcedure)
+    (:to :poland-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :poland-market-entry-compliance/entityId))
+
+  (relation :poland-market-entry-compliance/phaseRequiresProvision
+    (:from :poland-market-entry-compliance/MarketEntryPhase)
+    (:to :poland-market-entry-compliance/StatuteProvision)
+    (:foreign-key :poland-market-entry-compliance/entityId))
+
+  (relation :poland-market-entry-compliance/governorOverseesProcedure
+    (:from :poland-market-entry-compliance/ComplianceGovernor)
+    (:to :poland-market-entry-compliance/MarketEntryProcedure)
+    (:foreign-key :poland-market-entry-compliance/entityId))
+
+  (relation :poland-market-entry-compliance/registryEntryFollowsProcedure
+    (:from :poland-market-entry-compliance/RegistryEntry)
+    (:to :poland-market-entry-compliance/MarketEntryProcedure)
+    (:foreign-key :poland-market-entry-compliance/entityId))
+
+  (relation :poland-market-entry-compliance/cultureItemCitesProvision
+    (:from :poland-market-entry-compliance/RegionalCultureItem)
+    (:to :poland-market-entry-compliance/StatuteProvision)
+    (:foreign-key :poland-market-entry-compliance/entityId))
+
+  (action :poland-market-entry-compliance/advance-market-entry-phase
+    (:target :poland-market-entry-compliance/MarketEntryProcedure)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a market-entry procedure to its next lifecycle phase, validating that all required statute provisions are satisfied before the transition."))
+
+  (action :poland-market-entry-compliance/verify-nip-tax-number
+    (:target :poland-market-entry-compliance/RegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Checks the entity's NIP (tax identification number) against the Polish tax registry and updates the isNipVerified flag accordingly."))
+
+  (action :poland-market-entry-compliance/record-audit-ledger-entry
+    (:target :poland-market-entry-compliance/ComplianceGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a timestamped entry to the audit ledger documenting a compliance check, phase transition, or governance decision."))
+
+  (action :poland-market-entry-compliance/register-culture-catalog-item
+    (:target :poland-market-entry-compliance/RegionalCultureItem)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adds a new entry to the regional-culture catalog, requiring a verified source URL and retrieved-at timestamp per provenance discipline."))
+
+  (action :poland-market-entry-compliance/deactivate-compliance-governor
+    (:target :poland-market-entry-compliance/ComplianceGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the governor to non-operational status, halting all automated compliance checks and phase transitions for the jurisdiction."))
+
+)
