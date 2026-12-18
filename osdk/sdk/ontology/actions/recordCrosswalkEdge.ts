@@ -8,17 +8,29 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace advanceMarketEntryPhase {
+export namespace recordCrosswalkEdge {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptNodeId: {
+      displayName: 'ConceptNodeId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    currentPhase: {
-      displayName: 'CurrentPhase';
+    crosswalkEdgeId: {
+      displayName: 'CrosswalkEdgeId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -28,12 +40,6 @@ export namespace advanceMarketEntryPhase {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,26 +53,32 @@ export namespace advanceMarketEntryPhase {
       nullable: false;
       type: 'string';
     };
-    isCompliant: {
-      displayName: 'IsCompliant';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    iso3166Code: {
-      displayName: 'Iso3166Code';
+    mappingRelation: {
+      displayName: 'MappingRelation';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    procedureId: {
-      displayName: 'ProcedureId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetConceptCode: {
+      displayName: 'TargetConceptCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    targetSchemeCode: {
+      displayName: 'TargetSchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace advanceMarketEntryPhase {
   };
 
   /**
-   * Transitions a market-entry procedure to its next lifecycle phase, validating that all required statute provisions are satisfied before the transition.
+   * Record a verified crosswalk edge from ISO3166-POL.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptNodeId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly currentPhase: ActionParam.PrimitiveType<'string'>;
+    readonly crosswalkEdgeId: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCompliant?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly mappingRelation: ActionParam.PrimitiveType<'string'>;
 
-    readonly iso3166Code: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly procedureId: ActionParam.PrimitiveType<'string'>;
+    readonly targetConceptCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetSchemeCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,68 +133,70 @@ export namespace advanceMarketEntryPhase {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transitions a market-entry procedure to its next lifecycle phase, validating that all required statute provisions are satisfied before the transition.
+     * Record a verified crosswalk edge from ISO3166-POL.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: advanceMarketEntryPhase.Params,
+      args: recordCrosswalkEdge.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<advanceMarketEntryPhase.Params>,
+      args: ReadonlyArray<recordCrosswalkEdge.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Transitions a market-entry procedure to its next lifecycle phase, validating that all required statute provisions are satisfied before the transition.
+ * Record a verified crosswalk edge from ISO3166-POL.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [conceptNodeId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} currentPhase
+ * @param {ActionParam.PrimitiveType<"string">} crosswalkEdgeId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCompliant]
- * @param {ActionParam.PrimitiveType<"string">} iso3166Code
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
- * @param {ActionParam.PrimitiveType<"string">} procedureId
+ * @param {ActionParam.PrimitiveType<"string">} mappingRelation
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetConceptCode
+ * @param {ActionParam.PrimitiveType<"string">} targetSchemeCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface advanceMarketEntryPhase extends ActionDefinition<advanceMarketEntryPhase.Signatures> {
+export interface recordCrosswalkEdge extends ActionDefinition<recordCrosswalkEdge.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'advanceMarketEntryPhase';
-    description: 'Transitions a market-entry procedure to its next lifecycle phase, validating that all required statute provisions are satisfied before the transition.';
-    displayName: 'Advance Market-Entry Phase';
+    apiName: 'recordCrosswalkEdge';
+    description: 'Record a verified crosswalk edge from ISO3166-POL.';
+    displayName: 'Record Crosswalk Edge';
     modifiedEntities: {
-      MarketEntryProcedure: {
+      Iso3166PolCrosswalkEdge: {
         created: true;
         modified: false;
       };
     };
-    parameters: advanceMarketEntryPhase.ParamsDefinition;
-    rid: 'ri.action.advance-market-entry-phase';
+    parameters: recordCrosswalkEdge.ParamsDefinition;
+    rid: 'ri.action.record-crosswalk-edge';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'advance-market-entry-phase';
+    unsanitizedApiName: 'record-crosswalk-edge';
 
-    signatures: advanceMarketEntryPhase.Signatures;
+    signatures: recordCrosswalkEdge.Signatures;
   };
-  apiName: 'advanceMarketEntryPhase';
+  apiName: 'recordCrosswalkEdge';
   type: 'action';
-  unsanitizedApiName: 'advance-market-entry-phase';
+  unsanitizedApiName: 'record-crosswalk-edge';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const advanceMarketEntryPhase: advanceMarketEntryPhase = {
-  apiName: 'advanceMarketEntryPhase',
+export const recordCrosswalkEdge: recordCrosswalkEdge = {
+  apiName: 'recordCrosswalkEdge',
   type: 'action',
-  unsanitizedApiName: 'advance-market-entry-phase',
+  unsanitizedApiName: 'record-crosswalk-edge',
   osdkMetadata: $osdkMetadata,
 };
